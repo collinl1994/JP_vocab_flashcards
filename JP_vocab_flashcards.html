@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="JLPT 閃卡" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%234f46e5'/%3E%3Ctext x='64' y='88' text-anchor='middle' font-size='72' font-family='sans-serif' font-weight='700' fill='%23ffffff'%3E%E3%81%82%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-size='100' font-family='sans-serif' font-weight='700' fill='%23ffffff'%3E%E3%81%82%3C/text%3E%3C/svg%3E" />
+  <title>JLPT N5–N4 日語單字閃卡</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-jp {
+      font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    }
+    .card-surface {
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card-surface:active {
+      transform: scale(0.99);
+    }
+    button, select, input {
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <div class="max-w-3xl mx-auto px-4 py-4 sm:py-6 flex flex-col gap-4">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-jp font-bold text-lg shrink-0">あ</div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">JLPT 日語單字閃卡</h1>
+          <p id="headerMeta" class="text-xs text-slate-500 truncate">已載入 44 字（Day 1–12）</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="檢視切換">
+          <button id="tabReview" type="button" role="tab" aria-selected="true" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-indigo-700 shadow-sm transition">抽卡複習</button>
+          <button id="tabList" type="button" role="tab" aria-selected="false" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition">單字總表</button>
+        </div>
+        <button id="btnToggleSync" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition flex items-center gap-1.5">
+          <span>同步 Sheet</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast banner -->
+    <div id="toastBanner" class="hidden rounded-xl px-4 py-2.5 text-sm font-medium border flex items-center justify-between gap-2">
+      <span id="toastText"></span>
+      <button id="btnCloseToast" type="button" class="text-xs opacity-70 hover:opacity-100 px-1.5 py-0.5 rounded shrink-0">關閉</button>
+    </div>
+
+    <!-- Sync & Backup Panel -->
+    <section id="syncPanel" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-slate-800">Google Sheet CSV 同步</h2>
+        <a href="https://docs.google.com/spreadsheets/d/1rQIghq5YF9dUXE9TSNmE7WuZsUHPnHi6xProUGWhXO0/edit" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 underline">開啟單字庫 Sheet</a>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        首次即時同步請先在 Google Sheets 執行一次：<strong>檔案 → 共用 → 發布到網路 → 選擇「Vocab」與「逗號分隔值 (.csv)」→ 發布</strong>，再將產生的 CSV 網址貼在下方。
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="csvUrlInput" type="url" placeholder="貼上 Google Sheet 已發布的 CSV 網址..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        <button id="btnSyncCsv" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition shrink-0">從 Sheet 同步</button>
+      </div>
+      <label class="inline-flex items-center gap-2 text-xs text-slate-600 select-none cursor-pointer">
+        <input id="autoSyncCheck" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+        <span>每次開啟網頁時自動在背景同步 Sheet（需先成功同步一次已發布的 CSV 網址）</span>
+      </label>
+      <div id="syncStatus" class="text-xs text-slate-600 hidden"></div>
+
+      <!-- Progress Backup & Restore -->
+      <div class="border-t border-slate-100 pt-3 flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-slate-700">熟練度紀錄備份（跨裝置／防清空）</h3>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnExportProgress" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">下載備份 JSON</button>
+            <button id="btnCopyProgress" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">複製進度碼</button>
+            <button id="btnImportProgressTrigger" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium transition">匯入備份檔</button>
+            <input id="fileImportProgress" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-100 pt-3 flex flex-wrap items-center justify-between gap-2">
+        <button id="btnTogglePaste" type="button" class="text-xs font-medium text-slate-600 hover:text-slate-900 underline">改用手動貼上 CSV 內容</button>
+        <button id="btnResetBuiltIn" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">恢復內建 44 字</button>
+      </div>
+
+      <div id="manualPasteBox" class="hidden flex-col gap-2">
+        <textarea id="manualCsvInput" rows="4" placeholder="貼上 CSV 文字（含 Day,Word,Reading,Meaning,Category,Note 標題列或直接貼單字列）..." class="w-full rounded-xl border border-slate-300 p-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <div class="flex justify-end gap-2">
+          <button id="btnImportManual" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium transition">匯入 CSV 文字</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: Review View -->
+    <main id="viewReview" class="flex flex-col gap-4">
+      <!-- Filter & Mode Controls -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col gap-3">
+        <!-- Mode selector -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500 shrink-0">模式</span>
+          <div class="flex flex-wrap gap-1.5" id="modeButtons">
+            <button type="button" data-mode="kana-to-meaning" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition">遮漢字考意思</button>
+            <button type="button" data-mode="kanji-to-reading" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition">看漢字考讀音</button>
+            <button type="button" data-mode="meaning-to-jp" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition">看中文想日文</button>
+          </div>
+        </div>
+
+        <!-- Filters & Order -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5" id="scopeButtons">
+            <button type="button" data-scope="all" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition">全部</button>
+            <button type="button" data-scope="kana-adverb" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition">純假名副詞</button>
+            <button type="button" data-scope="weak" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition">不熟加強</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="daySelect" aria-label="篩選天數" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">全部天數</option>
+            </select>
+            <select id="limitSelect" aria-label="每輪張數" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="10">每輪 10 張</option>
+              <option value="15">每輪 15 張</option>
+              <option value="20">每輪 20 張</option>
+              <option value="all">全部張數</option>
+            </select>
+            <select id="orderSelect" aria-label="抽卡順序" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="weighted">不熟加權隨機</option>
+              <option value="random">完全隨機</option>
+              <option value="newest">最新天數優先</option>
+            </select>
+            <button id="btnShuffle" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">重抽</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Progress & Stats Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2.5 flex-1 min-w-[160px]">
+          <span id="deckProgressText" class="text-xs font-semibold text-slate-600 whitespace-nowrap">0 / 0</span>
+          <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="deckProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <span id="statWeak" class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-medium">不熟 0</span>
+          <span id="statOk" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">還好 0</span>
+          <span id="statKnown" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">熟了 0</span>
+        </div>
+      </div>
+
+      <!-- Flashcard Area -->
+      <section id="cardStage" class="flex flex-col gap-3">
+        <!-- Empty state -->
+        <div id="emptyDeckState" class="hidden bg-white border border-slate-200 rounded-3xl p-8 text-center shadow-sm flex-col items-center gap-3">
+          <p class="text-base font-bold text-slate-800">這個篩選條件下目前沒有單字</p>
+          <p class="text-xs text-slate-500">試試切換回「全部」範圍或調整天數篩選。</p>
+          <button id="btnResetFilters" type="button" class="mt-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">顯示全部單字</button>
+        </div>
+
+        <!-- Session complete state -->
+        <div id="completeState" class="hidden bg-white border border-slate-200 rounded-3xl p-7 text-center shadow-sm flex-col items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold">✓</div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">本輪複習完成</h2>
+            <p id="completeSummary" class="text-sm text-slate-500 mt-1"></p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button id="btnReviewWeakOnly" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">只複習不熟單字</button>
+            <button id="btnRestartDeck" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">再抽一輪</button>
+          </div>
+        </div>
+
+        <!-- Active Card -->
+        <div id="activeCardWrap" class="flex flex-col gap-3">
+          <div id="flashcard" tabindex="0" role="button" aria-label="點擊翻面查看答案" class="card-surface cursor-pointer select-none bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-md min-h-[290px] sm:min-h-[320px] flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <!-- Card Top Metadata -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="cardDayBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Day 1</span>
+                <span id="cardCategoryBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium">名詞</span>
+                <span id="cardMasteryBadge" class="px-2 py-0.5 rounded-full text-xs font-medium"></span>
+              </div>
+              <button id="btnSpeak" type="button" title="日語朗讀" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 text-xs font-medium transition flex items-center gap-1">
+                <span>🔊</span>
+                <span>朗讀</span>
+              </button>
+            </div>
+
+            <!-- Card Center Content -->
+            <div class="my-6 flex flex-col items-center justify-center text-center gap-3">
+              <p id="cardPromptHint" class="text-xs font-medium uppercase tracking-wider text-slate-400">遮漢字考意思</p>
+              <div id="cardFrontMain" class="font-jp text-3xl sm:text-5xl font-bold text-slate-900 tracking-wide leading-tight break-words"></div>
+
+              <!-- Answer Reveal Block -->
+              <div id="cardAnswerBlock" class="hidden w-full max-w-lg mt-4 pt-4 border-t border-slate-200 flex-col items-center gap-2">
+                <div class="flex flex-wrap items-baseline justify-center gap-2">
+                  <span id="cardAnswerWord" class="font-jp text-2xl sm:text-3xl font-bold text-indigo-700"></span>
+                  <span id="cardAnswerReading" class="font-jp text-base sm:text-lg font-medium text-slate-500"></span>
+                </div>
+                <p id="cardAnswerMeaning" class="text-lg sm:text-xl font-bold text-slate-900"></p>
+                <div id="cardAnswerNoteWrap" class="mt-1 w-full rounded-xl bg-amber-50 border border-amber-200/80 px-3.5 py-2 text-xs sm:text-sm text-amber-900 text-left leading-relaxed">
+                  <span class="font-semibold">備註：</span><span id="cardAnswerNote"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer Hint -->
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span id="cardFlipHint">點擊卡片或按空白鍵翻面</span>
+              <span class="hidden sm:inline">快捷鍵：Space 翻面 · 1 不熟 · 2 還好 · 3 熟了</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div id="preFlipControls" class="flex items-center gap-2">
+            <button id="btnPrevCard" type="button" class="px-3.5 py-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-medium transition">上一張</button>
+            <button id="btnFlipCard" type="button" class="flex-1 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm sm:text-base font-semibold shadow-sm transition">顯示答案</button>
+            <button id="btnSkipCard" type="button" class="px-3.5 py-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-medium transition">跳過</button>
+          </div>
+
+          <div id="postFlipControls" class="hidden grid grid-cols-3 gap-2.5">
+            <button id="btnRateWeak" type="button" class="py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold text-sm sm:text-base transition flex flex-col items-center">
+              <span>不熟 (1)</span>
+              <span class="text-[11px] font-normal text-rose-500">本輪再考一次</span>
+            </button>
+            <button id="btnRateOk" type="button" class="py-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-semibold text-sm sm:text-base transition flex flex-col items-center">
+              <span>還好 (2)</span>
+              <span class="text-[11px] font-normal text-amber-600">保持複習</span>
+            </button>
+            <button id="btnRateKnown" type="button" class="py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-semibold text-sm sm:text-base transition flex flex-col items-center">
+              <span>熟了 (3)</span>
+              <span class="text-[11px] font-normal text-emerald-600">降低抽中率</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: Word List View -->
+    <section id="viewList" class="hidden flex-col gap-3">
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="listSearchInput" type="search" placeholder="搜尋單字、平假名、中文或備註..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex items-center gap-1.5 flex-wrap" id="listFilterButtons">
+            <button type="button" data-list-filter="all" class="list-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition">全部</button>
+            <button type="button" data-list-filter="kana-adverb" class="list-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition">純假名副詞</button>
+            <button type="button" data-list-filter="weak" class="list-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition">不熟</button>
+            <button type="button" data-list-filter="known" class="list-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition">熟了</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span id="listCountText">顯示 44 個單字</span>
+          <div class="flex items-center gap-2">
+            <button id="btnResetProgress" type="button" class="text-rose-600 hover:underline font-medium">重置所有熟練度</button>
+            <span id="confirmResetWrap" class="hidden items-center gap-1.5">
+              <span class="text-slate-700">確定重置？</span>
+              <button id="btnConfirmResetYes" type="button" class="px-2 py-0.5 rounded bg-rose-600 text-white font-medium">確定</button>
+              <button id="btnConfirmResetNo" type="button" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-medium">取消</button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div id="wordListContainer" class="flex flex-col gap-2"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_CSV_URL = "https://docs.google.com/spreadsheets/d/1rQIghq5YF9dUXE9TSNmE7WuZsUHPnHi6xProUGWhXO0/export?format=csv";
+      const STORAGE_KEYS = {
+        words: "jp_flashcards_words_v1",
+        ratings: "jp_flashcards_ratings_v1",
+        csvUrl: "jp_flashcards_csv_url_v1",
+        lastSync: "jp_flashcards_last_sync_v1",
+        roundLimit: "jp_flashcards_round_limit_v1",
+        autoSync: "jp_flashcards_auto_sync_v1"
+      };
+
+      const BUILTIN_WORDS = [
+        { day: 1, word: "毎日", reading: "まいにち", meaning: "每天", category: "名詞", note: "注意讀音是 まい，不是中文直覺" },
+        { day: 1, word: "会社員", reading: "かいしゃいん", meaning: "上班族、公司職員", category: "名詞", note: "会社＋員" },
+        { day: 1, word: "日本語", reading: "にほんご", meaning: "日語", category: "名詞", note: "日本＋語" },
+        { day: 1, word: "ちょっと", reading: "ちょっと", meaning: "稍微、一點點", category: "純假名副詞", note: "促音 っ 停頓一拍；勿與 ちょうど 混淆" },
+        { day: 2, word: "先生", reading: "せんせい", meaning: "老師", category: "名詞", note: "尾音 せい 唸成長音 せー" },
+        { day: 2, word: "辞書", reading: "じしょ", meaning: "字典", category: "名詞", note: "注意 しょ 為拗音" },
+        { day: 2, word: "友達", reading: "ともだち", meaning: "朋友", category: "名詞", note: "連濁唸 だち 不是 たち" },
+        { day: 2, word: "とても", reading: "とても", meaning: "非常、很", category: "純假名副詞", note: "程度副詞，造句勿漏翻" },
+        { day: 3, word: "駅", reading: "えき", meaning: "車站", category: "名詞", note: "常搭配 の近く" },
+        { day: 3, word: "部屋", reading: "へや", meaning: "房間", category: "名詞", note: "特殊固定讀音 へや" },
+        { day: 3, word: "近く", reading: "ちかく", meaning: "附近", category: "名詞", note: "地點＋の近く（保留 の）" },
+        { day: 3, word: "いつも", reading: "いつも", meaning: "總是、一直", category: "純假名副詞", note: "頻率副詞" },
+        { day: 4, word: "時間", reading: "じかん", meaning: "時間", category: "名詞", note: "漢字 時＋間" },
+        { day: 4, word: "今", reading: "いま", meaning: "現在", category: "名詞", note: "單獨使用唸訓讀 いま" },
+        { day: 4, word: "午前", reading: "ごぜん", meaning: "上午", category: "名詞", note: "對照：午後（ごご）＝下午" },
+        { day: 4, word: "だいたい", reading: "だいたい", meaning: "大概、大約", category: "純假名副詞", note: "勿與 すごく 混淆" },
+        { day: 5, word: "行く", reading: "いく", meaning: "去", category: "動詞", note: "禮貌形 行きます／過去否定 行きませんでした" },
+        { day: 5, word: "食べる", reading: "たべる", meaning: "吃", category: "動詞", note: "禮貌形 食べます" },
+        { day: 5, word: "店", reading: "みせ", meaning: "店、商店", category: "名詞", note: "訓讀單字" },
+        { day: 5, word: "よく", reading: "よく", meaning: "經常、好好地", category: "純假名副詞", note: "頻率副詞" },
+        { day: 6, word: "見る", reading: "みる", meaning: "看", category: "動詞", note: "禮貌形 見ます；看書用 読みます" },
+        { day: 6, word: "買う", reading: "かう", meaning: "買", category: "動詞", note: "禮貌形 買います" },
+        { day: 6, word: "昨日", reading: "きのう", meaning: "昨天", category: "名詞", note: "特殊熟字訓讀音 きのう" },
+        { day: 6, word: "あまり", reading: "あまり", meaning: "不太……", category: "純假名副詞", note: "後方必須接否定形" },
+        { day: 8, word: "高い", reading: "たかい", meaning: "貴的、高的", category: "い形容詞", note: "否定 高くないです" },
+        { day: 8, word: "安い", reading: "やすい", meaning: "便宜的", category: "い形容詞", note: "不是中文「安全」" },
+        { day: 8, word: "新しい", reading: "あたらしい", meaning: "新的", category: "い形容詞", note: "讀音較長，留意 あたら" },
+        { day: 8, word: "ぜんぜん", reading: "ぜんぜん", meaning: "完全（不）……", category: "純假名副詞", note: "後方必須接否定形，語氣比 あまり 更強" },
+        { day: 9, word: "古い", reading: "ふるい", meaning: "舊的", category: "い形容詞", note: "與 新しい 相反" },
+        { day: 9, word: "大きい", reading: "おおきい", meaning: "大的", category: "い形容詞", note: "注意長音 おお" },
+        { day: 9, word: "忙しい", reading: "いそがしい", meaning: "忙碌的", category: "い形容詞", note: "拼寫注意 しい" },
+        { day: 9, word: "すごく", reading: "すごく", meaning: "非常、超級", category: "純假名副詞", note: "勿與 だいたい 混淆；造句勿漏翻" },
+        { day: 10, word: "静か", reading: "しずか", meaning: "安靜的", category: "な形容詞", note: "修飾名詞加 な（静かな部屋）" },
+        { day: 10, word: "便利", reading: "べんり", meaning: "方便的", category: "な形容詞", note: "接轉折用 便利ですが" },
+        { day: 10, word: "きれい", reading: "きれい", meaning: "漂亮、乾淨", category: "陷阱な形容詞", note: "字尾雖是 い 但屬な形容詞（きれいな／じゃありません）" },
+        { day: 10, word: "好き", reading: "すき", meaning: "喜歡的", category: "な形容詞", note: "固定搭助詞 が（〜が好きです）" },
+        { day: 11, word: "中", reading: "なか", meaning: "裡面、中間", category: "名詞", note: "方位名詞，接場所用 〜の中に" },
+        { day: 11, word: "前", reading: "まえ", meaning: "前面、以前", category: "名詞", note: "存在場所搭助詞 に（駅の前に）" },
+        { day: 11, word: "犬", reading: "いぬ", meaning: "狗", category: "名詞", note: "有生命搭存在動詞 います" },
+        { day: 11, word: "ちょうど", reading: "ちょうど", meaning: "正好、剛剛好", category: "純假名副詞", note: "勿與 ちょっと 混淆" },
+        { day: 12, word: "電車", reading: "でんしゃ", meaning: "電車、列車", category: "名詞", note: "交通工具用 電車で" },
+        { day: 12, word: "図書館", reading: "としょかん", meaning: "圖書館", category: "名詞", note: "書唸短音 しょ" },
+        { day: 12, word: "勉強する", reading: "べんきょうする", meaning: "學習、讀書", category: "動詞", note: "受詞用 を（日本語を勉強します）" },
+        { day: 12, word: "たいてい", reading: "たいてい", meaning: "通常、多半", category: "純假名副詞", note: "習慣頻率副詞" }
+      ];
+
+      const INITIAL_WEAK_KEYS = [
+        "ちょうど|ちょうど",
+        "ちょっと|ちょっと",
+        "すごく|すごく",
+        "だいたい|だいたい"
+      ];
+
+      function wordKey(item) {
+        return item.word + "|" + item.reading;
+      }
+
+      function safeReadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw !== null ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Ignore storage quota or sandbox restrictions
+        }
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch (err) {
+          // ignore
+        }
+        document.body.removeChild(ta);
+      }
+
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+        const clean = text.replace(/^\uFEFF/, "");
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ",") {
+              row.push(field.trim());
+              field = "";
+            } else if (ch === "\r" && next === "\n") {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = "";
+              i++;
+            } else if (ch === "\n" || ch === "\r") {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = "";
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+
+        const parsed = [];
+        for (let r = 0; r < rows.length; r++) {
+          const cols = rows[r];
+          if (!cols || cols.length < 4) continue;
+          const first = (cols[0] || "").toLowerCase();
+          if (r === 0 && (first === "day" || first === "天數")) continue;
+          const dayNum = parseInt(cols[0].replace(/[^0-9]/g, ""), 10);
+          const word = (cols[1] || "").trim();
+          const reading = (cols[2] || "").trim();
+          const meaning = (cols[3] || "").trim();
+          const category = (cols[4] || "名詞").trim();
+          const note = (cols[5] || "").trim();
+          if (!word || !meaning || isNaN(dayNum)) continue;
+          parsed.push({
+            day: dayNum,
+            word: word,
+            reading: reading || word,
+            meaning: meaning,
+            category: category,
+            note: note
+          });
+        }
+        return parsed;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      // App State
+      const savedWords = safeReadStorage(STORAGE_KEYS.words, null);
+      let savedRatings = safeReadStorage(STORAGE_KEYS.ratings, null);
+      if (!savedRatings) {
+        savedRatings = {};
+        INITIAL_WEAK_KEYS.forEach(function (k) {
+          savedRatings[k] = "weak";
+        });
+        safeWriteStorage(STORAGE_KEYS.ratings, savedRatings);
+      }
+
+      const state = {
+        words: Array.isArray(savedWords) && savedWords.length > 0 ? savedWords : BUILTIN_WORDS.slice(),
+        ratings: savedRatings,
+        csvUrl: safeReadStorage(STORAGE_KEYS.csvUrl, DEFAULT_CSV_URL),
+        lastSync: safeReadStorage(STORAGE_KEYS.lastSync, null),
+        roundLimit: safeReadStorage(STORAGE_KEYS.roundLimit, "15"),
+        autoSync: safeReadStorage(STORAGE_KEYS.autoSync, true),
+        activeTab: "review",
+        mode: "kana-to-meaning",
+        scope: "all",
+        dayFilter: "all",
+        order: "weighted",
+        deck: [],
+        matchingCount: 0,
+        currentIndex: 0,
+        flipped: false,
+        sessionStats: { weak: 0, ok: 0, known: 0 },
+        listSearch: "",
+        listFilter: "all"
+      };
+
+      // DOM elements
+      const el = {
+        headerMeta: document.getElementById("headerMeta"),
+        tabReview: document.getElementById("tabReview"),
+        tabList: document.getElementById("tabList"),
+        btnToggleSync: document.getElementById("btnToggleSync"),
+        toastBanner: document.getElementById("toastBanner"),
+        toastText: document.getElementById("toastText"),
+        btnCloseToast: document.getElementById("btnCloseToast"),
+        syncPanel: document.getElementById("syncPanel"),
+        csvUrlInput: document.getElementById("csvUrlInput"),
+        btnSyncCsv: document.getElementById("btnSyncCsv"),
+        autoSyncCheck: document.getElementById("autoSyncCheck"),
+        syncStatus: document.getElementById("syncStatus"),
+        btnExportProgress: document.getElementById("btnExportProgress"),
+        btnCopyProgress: document.getElementById("btnCopyProgress"),
+        btnImportProgressTrigger: document.getElementById("btnImportProgressTrigger"),
+        fileImportProgress: document.getElementById("fileImportProgress"),
+        btnTogglePaste: document.getElementById("btnTogglePaste"),
+        btnResetBuiltIn: document.getElementById("btnResetBuiltIn"),
+        manualPasteBox: document.getElementById("manualPasteBox"),
+        manualCsvInput: document.getElementById("manualCsvInput"),
+        btnImportManual: document.getElementById("btnImportManual"),
+        viewReview: document.getElementById("viewReview"),
+        viewList: document.getElementById("viewList"),
+        daySelect: document.getElementById("daySelect"),
+        limitSelect: document.getElementById("limitSelect"),
+        orderSelect: document.getElementById("orderSelect"),
+        btnShuffle: document.getElementById("btnShuffle"),
+        deckProgressText: document.getElementById("deckProgressText"),
+        deckProgressBar: document.getElementById("deckProgressBar"),
+        statWeak: document.getElementById("statWeak"),
+        statOk: document.getElementById("statOk"),
+        statKnown: document.getElementById("statKnown"),
+        emptyDeckState: document.getElementById("emptyDeckState"),
+        btnResetFilters: document.getElementById("btnResetFilters"),
+        completeState: document.getElementById("completeState"),
+        completeSummary: document.getElementById("completeSummary"),
+        btnReviewWeakOnly: document.getElementById("btnReviewWeakOnly"),
+        btnRestartDeck: document.getElementById("btnRestartDeck"),
+        activeCardWrap: document.getElementById("activeCardWrap"),
+        flashcard: document.getElementById("flashcard"),
+        cardDayBadge: document.getElementById("cardDayBadge"),
+        cardCategoryBadge: document.getElementById("cardCategoryBadge"),
+        cardMasteryBadge: document.getElementById("cardMasteryBadge"),
+        btnSpeak: document.getElementById("btnSpeak"),
+        cardPromptHint: document.getElementById("cardPromptHint"),
+        cardFrontMain: document.getElementById("cardFrontMain"),
+        cardAnswerBlock: document.getElementById("cardAnswerBlock"),
+        cardAnswerWord: document.getElementById("cardAnswerWord"),
+        cardAnswerReading: document.getElementById("cardAnswerReading"),
+        cardAnswerMeaning: document.getElementById("cardAnswerMeaning"),
+        cardAnswerNoteWrap: document.getElementById("cardAnswerNoteWrap"),
+        cardAnswerNote: document.getElementById("cardAnswerNote"),
+        cardFlipHint: document.getElementById("cardFlipHint"),
+        preFlipControls: document.getElementById("preFlipControls"),
+        postFlipControls: document.getElementById("postFlipControls"),
+        btnPrevCard: document.getElementById("btnPrevCard"),
+        btnFlipCard: document.getElementById("btnFlipCard"),
+        btnSkipCard: document.getElementById("btnSkipCard"),
+        btnRateWeak: document.getElementById("btnRateWeak"),
+        btnRateOk: document.getElementById("btnRateOk"),
+        btnRateKnown: document.getElementById("btnRateKnown"),
+        listSearchInput: document.getElementById("listSearchInput"),
+        listCountText: document.getElementById("listCountText"),
+        btnResetProgress: document.getElementById("btnResetProgress"),
+        confirmResetWrap: document.getElementById("confirmResetWrap"),
+        btnConfirmResetYes: document.getElementById("btnConfirmResetYes"),
+        btnConfirmResetNo: document.getElementById("btnConfirmResetNo"),
+        wordListContainer: document.getElementById("wordListContainer")
+      };
+
+      function showToast(message, type) {
+        el.toastText.textContent = message;
+        el.toastBanner.className = "rounded-xl px-4 py-2.5 text-sm font-medium border flex items-center justify-between gap-2";
+        if (type === "error") {
+          el.toastBanner.classList.add("bg-rose-50", "border-rose-200", "text-rose-800");
+        } else if (type === "success") {
+          el.toastBanner.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-800");
+        } else {
+          el.toastBanner.classList.add("bg-indigo-50", "border-indigo-200", "text-indigo-800");
+        }
+      }
+
+      function hideToast() {
+        el.toastBanner.classList.add("hidden");
+      }
+
+      function speakJapanese(text) {
+        if (!("speechSynthesis" in window)) {
+          showToast("目前瀏覽器不支援語音朗讀。", "error");
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "ja-JP";
+          utter.rate = 0.92;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          showToast("無法播放語音，請稍後再試。", "error");
+        }
+      }
+
+      function getMaxDay() {
+        if (!state.words.length) return 0;
+        return state.words.reduce(function (m, w) {
+          return w.day > m ? w.day : m;
+        }, 0);
+      }
+
+      function updateHeaderMeta() {
+        const maxDay = getMaxDay();
+        const syncNote = state.lastSync ? " · 已同步" : " · 內建單字";
+        el.headerMeta.textContent = "已載入 " + state.words.length + " 字（Day 1–" + maxDay + "）" + syncNote;
+      }
+
+      function populateDaySelect() {
+        const daysSet = {};
+        state.words.forEach(function (w) {
+          daysSet[w.day] = true;
+        });
+        const days = Object.keys(daysSet).map(Number).sort(function (a, b) {
+          return b - a;
+        });
+        const prev = state.dayFilter;
+        el.daySelect.innerHTML = "";
+
+        const baseOpts = [
+          { value: "all", label: "全部天數" },
+          { value: "recent3", label: "最近 3 天" },
+          { value: "recent7", label: "最近 7 天" }
+        ];
+        baseOpts.forEach(function (o) {
+          const opt = document.createElement("option");
+          opt.value = o.value;
+          opt.textContent = o.label;
+          el.daySelect.appendChild(opt);
+        });
+        days.forEach(function (d) {
+          const opt = document.createElement("option");
+          opt.value = "day-" + d;
+          opt.textContent = "Day " + d;
+          el.daySelect.appendChild(opt);
+        });
+
+        const hasPrev = Array.prototype.some.call(el.daySelect.options, function (o) {
+          return o.value === prev;
+        });
+        state.dayFilter = hasPrev ? prev : "all";
+        el.daySelect.value = state.dayFilter;
+      }
+
+      function getFilteredWords() {
+        const maxDay = getMaxDay();
+        return state.words.filter(function (w) {
+          const r = state.ratings[wordKey(w)] || "new";
+          if (state.scope === "kana-adverb" && w.category.indexOf("純假名副詞") === -1) return false;
+          if (state.scope === "weak" && r !== "weak") return false;
+
+          if (state.dayFilter === "recent3" && w.day < maxDay - 2) return false;
+          if (state.dayFilter === "recent7" && w.day < maxDay - 6) return false;
+          if (state.dayFilter.indexOf("day-") === 0) {
+            const targetDay = parseInt(state.dayFilter.replace("day-", ""), 10);
+            if (w.day !== targetDay) return false;
+          }
+          return true;
+        });
+      }
+
+      function buildDeck() {
+        const pool = getFilteredWords();
+        state.matchingCount = pool.length;
+        let ordered = [];
+
+        if (state.order === "newest") {
+          ordered = pool.slice().sort(function (a, b) {
+            return b.day - a.day;
+          });
+        } else if (state.order === "random") {
+          ordered = shuffleArray(pool);
+        } else {
+          const weighted = pool.map(function (w) {
+            const rating = state.ratings[wordKey(w)] || "new";
+            const boost = rating === "weak" ? 0.35 : rating === "ok" ? 0.75 : rating === "new" ? 0.85 : 1.35;
+            return { item: w, score: Math.random() * boost };
+          });
+          weighted.sort(function (a, b) {
+            return a.score - b.score;
+          });
+          ordered = weighted.map(function (x) {
+            return x.item;
+          });
+        }
+
+        if (state.roundLimit !== "all") {
+          const limitNum = parseInt(state.roundLimit, 10);
+          if (!isNaN(limitNum) && limitNum > 0 && ordered.length > limitNum) {
+            ordered = ordered.slice(0, limitNum);
+          }
+        }
+
+        state.deck = ordered;
+        state.currentIndex = 0;
+        state.flipped = false;
+        state.sessionStats = { weak: 0, ok: 0, known: 0 };
+        renderReview();
+      }
+
+      function updateStatsBadges() {
+        let weak = 0;
+        let ok = 0;
+        let known = 0;
+        state.words.forEach(function (w) {
+          const r = state.ratings[wordKey(w)];
+          if (r === "weak") weak++;
+          else if (r === "ok") ok++;
+          else if (r === "known") known++;
+        });
+        el.statWeak.textContent = "不熟 " + weak;
+        el.statOk.textContent = "還好 " + ok;
+        el.statKnown.textContent = "熟了 " + known;
+      }
+
+      function renderControlsActiveState() {
+        document.querySelectorAll(".mode-btn").forEach(function (btn) {
+          const active = btn.getAttribute("data-mode") === state.mode;
+          btn.className = "mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition " + (
+            active
+              ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+          );
+        });
+
+        document.querySelectorAll(".scope-btn").forEach(function (btn) {
+          const active = btn.getAttribute("data-scope") === state.scope;
+          btn.className = "scope-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition " + (
+            active
+              ? "bg-slate-900 text-white border-slate-900"
+              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+          );
+        });
+
+        document.querySelectorAll(".list-filter-btn").forEach(function (btn) {
+          const active = btn.getAttribute("data-list-filter") === state.listFilter;
+          btn.className = "list-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition " + (
+            active
+              ? "bg-indigo-600 text-white border-indigo-600"
+              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+          );
+        });
+      }
+
+      function renderReview() {
+        renderControlsActiveState();
+        updateStatsBadges();
+
+        const total = state.deck.length;
+        const poolSuffix = state.matchingCount > total ? "（共 " + state.matchingCount + " 字）" : "";
+
+        if (total === 0) {
+          el.emptyDeckState.classList.remove("hidden");
+          el.emptyDeckState.classList.add("flex");
+          el.completeState.classList.add("hidden");
+          el.completeState.classList.remove("flex");
+          el.activeCardWrap.classList.add("hidden");
+          el.deckProgressText.textContent = "0 / 0";
+          el.deckProgressBar.style.width = "0%";
+          return;
+        }
+
+        el.emptyDeckState.classList.add("hidden");
+        el.emptyDeckState.classList.remove("flex");
+
+        if (state.currentIndex >= total) {
+          el.activeCardWrap.classList.add("hidden");
+          el.completeState.classList.remove("hidden");
+          el.completeState.classList.add("flex");
+          el.deckProgressText.textContent = total + " / " + total + poolSuffix;
+          el.deckProgressBar.style.width = "100%";
+          el.completeSummary.textContent = "本輪共作答 " + (state.sessionStats.weak + state.sessionStats.ok + state.sessionStats.known) + " 次（熟了 " + state.sessionStats.known + " · 還好 " + state.sessionStats.ok + " · 不熟 " + state.sessionStats.weak + "）";
+          return;
+        }
+
+        el.completeState.classList.add("hidden");
+        el.completeState.classList.remove("flex");
+        el.activeCardWrap.classList.remove("hidden");
+
+        const card = state.deck[state.currentIndex];
+        const rating = state.ratings[wordKey(card)] || "new";
+
+        el.deckProgressText.textContent = (state.currentIndex + 1) + " / " + total + poolSuffix;
+        el.deckProgressBar.style.width = Math.round(((state.currentIndex) / total) * 100) + "%";
+
+        el.cardDayBadge.textContent = "Day " + card.day;
+        el.cardCategoryBadge.textContent = card.category;
+
+        if (rating === "weak") {
+          el.cardMasteryBadge.textContent = "不熟";
+          el.cardMasteryBadge.className = "px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-700";
+        } else if (rating === "ok") {
+          el.cardMasteryBadge.textContent = "還好";
+          el.cardMasteryBadge.className = "px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800";
+        } else if (rating === "known") {
+          el.cardMasteryBadge.textContent = "熟了";
+          el.cardMasteryBadge.className = "px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700";
+        } else {
+          el.cardMasteryBadge.textContent = "未評分";
+          el.cardMasteryBadge.className = "px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500";
+        }
+
+        if (state.mode === "kana-to-meaning") {
+          el.cardPromptHint.textContent = "遮漢字考意思（看平假名想中文）";
+          el.cardFrontMain.textContent = card.reading;
+        } else if (state.mode === "kanji-to-reading") {
+          el.cardPromptHint.textContent = "看漢字考讀音（想平假名與中文）";
+          el.cardFrontMain.textContent = card.word;
+        } else {
+          el.cardPromptHint.textContent = "看中文想日文（回想發音與寫法）";
+          el.cardFrontMain.textContent = card.meaning;
+        }
+
+        el.cardAnswerWord.textContent = card.word;
+        el.cardAnswerReading.textContent = card.reading !== card.word ? "（" + card.reading + "）" : "";
+        el.cardAnswerMeaning.textContent = card.meaning;
+
+        if (card.note) {
+          el.cardAnswerNote.textContent = card.note;
+          el.cardAnswerNoteWrap.classList.remove("hidden");
+        } else {
+          el.cardAnswerNoteWrap.classList.add("hidden");
+        }
+
+        if (state.flipped) {
+          el.cardAnswerBlock.classList.remove("hidden");
+          el.cardAnswerBlock.classList.add("flex");
+          el.preFlipControls.classList.add("hidden");
+          el.postFlipControls.classList.remove("hidden");
+          el.cardFlipHint.textContent = "請選擇熟練度進入下一張";
+        } else {
+          el.cardAnswerBlock.classList.add("hidden");
+          el.cardAnswerBlock.classList.remove("flex");
+          el.preFlipControls.classList.remove("hidden");
+          el.postFlipControls.classList.add("hidden");
+          el.cardFlipHint.textContent = "點擊卡片或按空白鍵翻面";
+        }
+
+        el.btnPrevCard.disabled = state.currentIndex === 0;
+        el.btnPrevCard.classList.toggle("opacity-40", state.currentIndex === 0);
+      }
+
+      function flipCard() {
+        if (!state.deck.length || state.currentIndex >= state.deck.length) return;
+        state.flipped = !state.flipped;
+        renderReview();
+      }
+
+      function rateCurrentCard(level) {
+        if (!state.deck.length || state.currentIndex >= state.deck.length) return;
+        const card = state.deck[state.currentIndex];
+        state.ratings[wordKey(card)] = level;
+        safeWriteStorage(STORAGE_KEYS.ratings, state.ratings);
+        state.sessionStats[level]++;
+
+        if (level === "weak" && state.currentIndex < state.deck.length - 1) {
+          const insertPos = Math.min(state.currentIndex + 4, state.deck.length);
+          state.deck.splice(insertPos, 0, card);
+        }
+
+        state.currentIndex++;
+        state.flipped = false;
+        renderReview();
+      }
+
+      function renderWordList() {
+        renderControlsActiveState();
+        updateStatsBadges();
+
+        const q = state.listSearch.trim().toLowerCase();
+        const filtered = state.words.filter(function (w) {
+          const rating = state.ratings[wordKey(w)] || "new";
+          if (state.listFilter === "kana-adverb" && w.category.indexOf("純假名副詞") === -1) return false;
+          if (state.listFilter === "weak" && rating !== "weak") return false;
+          if (state.listFilter === "known" && rating !== "known") return false;
+          if (q) {
+            const hay = (w.word + " " + w.reading + " " + w.meaning + " " + w.category + " " + w.note + " day " + w.day).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        el.listCountText.textContent = "顯示 " + filtered.length + " / " + state.words.length + " 個單字";
+        el.wordListContainer.innerHTML = "";
+
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500";
+          empty.textContent = "找不到符合條件的單字。";
+          el.wordListContainer.appendChild(empty);
+          return;
+        }
+
+        const sorted = filtered.slice().sort(function (a, b) {
+          return b.day - a.day;
+        });
+
+        sorted.forEach(function (item) {
+          const key = wordKey(item);
+          const rating = state.ratings[key] || "new";
+          const row = document.createElement("div");
+          row.className = "bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5";
+
+          const left = document.createElement("div");
+          left.className = "flex flex-col gap-1 min-w-0";
+
+          const topLine = document.createElement("div");
+          topLine.className = "flex flex-wrap items-baseline gap-2";
+
+          const dayTag = document.createElement("span");
+          dayTag.className = "px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold";
+          dayTag.textContent = "Day " + item.day;
+
+          const wordEl = document.createElement("span");
+          wordEl.className = "font-jp text-lg font-bold text-slate-900";
+          wordEl.textContent = item.word;
+
+          const readEl = document.createElement("span");
+          readEl.className = "font-jp text-sm text-indigo-700 font-medium";
+          readEl.textContent = item.reading;
+
+          const meaningEl = document.createElement("span");
+          meaningEl.className = "text-sm font-semibold text-slate-800";
+          meaningEl.textContent = "— " + item.meaning;
+
+          topLine.appendChild(dayTag);
+          topLine.appendChild(wordEl);
+          if (item.reading !== item.word) topLine.appendChild(readEl);
+          topLine.appendChild(meaningEl);
+
+          const metaLine = document.createElement("div");
+          metaLine.className = "text-xs text-slate-500 flex flex-wrap items-center gap-2";
+          metaLine.textContent = "[" + item.category + "]" + (item.note ? " " + item.note : "");
+
+          left.appendChild(topLine);
+          left.appendChild(metaLine);
+
+          const right = document.createElement("div");
+          right.className = "flex items-center gap-1.5 shrink-0";
+
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 text-xs font-medium transition";
+          speakBtn.textContent = "🔊";
+          speakBtn.title = "朗讀";
+          speakBtn.addEventListener("click", function () {
+            speakJapanese(item.reading || item.word);
+          });
+
+          const cycleBtn = document.createElement("button");
+          cycleBtn.type = "button";
+          const labelMap = { weak: "不熟", ok: "還好", known: "熟了", new: "未評分" };
+          const styleMap = {
+            weak: "bg-rose-50 text-rose-700 border-rose-200",
+            ok: "bg-amber-50 text-amber-800 border-amber-200",
+            known: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            new: "bg-slate-50 text-slate-600 border-slate-200"
+          };
+          cycleBtn.className = "px-2.5 py-1 rounded-lg border text-xs font-semibold transition " + styleMap[rating];
+          cycleBtn.textContent = labelMap[rating];
+          cycleBtn.title = "點擊切換熟練度";
+          cycleBtn.addEventListener("click", function () {
+            const nextOrder = { new: "weak", weak: "ok", ok: "known", known: "weak" };
+            state.ratings[key] = nextOrder[rating];
+            safeWriteStorage(STORAGE_KEYS.ratings, state.ratings);
+            renderWordList();
+          });
+
+          right.appendChild(speakBtn);
+          right.appendChild(cycleBtn);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          el.wordListContainer.appendChild(row);
+        });
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const isReview = tab === "review";
+        el.viewReview.classList.toggle("hidden", !isReview);
+        el.viewReview.classList.toggle("flex", isReview);
+        el.viewList.classList.toggle("hidden", isReview);
+        el.viewList.classList.toggle("flex", !isReview);
+
+        el.tabReview.setAttribute("aria-selected", String(isReview));
+        el.tabList.setAttribute("aria-selected", String(!isReview));
+
+        el.tabReview.className = "px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition " + (
+          isReview ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+        );
+        el.tabList.className = "px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition " + (
+          !isReview ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+        );
+
+        if (isReview) {
+          buildDeck();
+        } else {
+          renderWordList();
+        }
+      }
+
+      function applyImportedWords(parsed, sourceLabel, silent) {
+        if (!parsed.length) {
+          if (!silent) {
+            showToast("解析不到有效單字列，請確認 CSV 格式為 Day,Word,Reading,Meaning,Category,Note。", "error");
+          }
+          return;
+        }
+        const prevCount = state.words.length;
+        state.words = parsed;
+        state.lastSync = new Date().toLocaleString("zh-HK", { hour12: false });
+        safeWriteStorage(STORAGE_KEYS.words, state.words);
+        safeWriteStorage(STORAGE_KEYS.lastSync, state.lastSync);
+        populateDaySelect();
+        updateHeaderMeta();
+        buildDeck();
+        if (state.activeTab === "list") renderWordList();
+        el.syncStatus.textContent = "同步成功（" + sourceLabel + "）：共 " + parsed.length + " 字，最新至 Day " + getMaxDay() + "。";
+        el.syncStatus.classList.remove("hidden");
+        if (!silent) {
+          showToast("已更新 " + parsed.length + " 個單字（最新至 Day " + getMaxDay() + "）", "success");
+        } else if (parsed.length > prevCount) {
+          showToast("背景同步完成：新增 " + (parsed.length - prevCount) + " 個單字（最新至 Day " + getMaxDay() + "）", "success");
+        }
+      }
+
+      async function syncFromSheetUrl(silent) {
+        const url = (el.csvUrlInput.value || state.csvUrl || "").trim();
+        if (!url || url.indexOf("https://") !== 0) {
+          if (!silent) showToast("請輸入有效的 https:// Google Sheet CSV 網址。", "error");
+          return;
+        }
+        state.csvUrl = url;
+        safeWriteStorage(STORAGE_KEYS.csvUrl, url);
+
+        if (!silent) {
+          el.btnSyncCsv.disabled = true;
+          el.btnSyncCsv.textContent = "同步中...";
+          el.syncStatus.classList.remove("hidden");
+          el.syncStatus.textContent = "正在從 Google Sheet 讀取 CSV...";
+        }
+
+        try {
+          const resp = await fetch(url, { cache: "no-store" });
+          if (!resp.ok) {
+            throw new Error("HTTP " + resp.status);
+          }
+          const csvText = await resp.text();
+          if (csvText.trim().indexOf("<!DOCTYPE") === 0 || csvText.trim().indexOf("<html") === 0) {
+            throw new Error("NOT_PUBLISHED");
+          }
+          const parsed = parseCSV(csvText);
+          applyImportedWords(parsed, "Google Sheet", silent);
+        } catch (err) {
+          if (!silent) {
+            el.syncStatus.textContent = "無法直接讀取該網址。請先在 Google Sheets 執行「檔案 → 共用 → 發布到網路（選擇 CSV）」，並貼上發布後的 CSV 網址；或直接點下方改用手動貼上 CSV。";
+            showToast("Sheet 尚未發布為公開 CSV，請依同步面板步驟發布，或先使用內建單字。", "error");
+          }
+        } finally {
+          if (!silent) {
+            el.btnSyncCsv.disabled = false;
+            el.btnSyncCsv.textContent = "從 Sheet 同步";
+          }
+        }
+      }
+
+      function buildBackupPayload() {
+        return JSON.stringify({
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          csvUrl: state.csvUrl,
+          ratings: state.ratings
+        }, null, 2);
+      }
+
+      function exportProgressFile() {
+        const json = buildBackupPayload();
+        const blob = new Blob([json], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const today = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = "jp_vocab_progress_" + today + ".json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast("已下載熟練度備份檔。", "success");
+      }
+
+      function importProgressObject(obj) {
+        if (!obj || typeof obj !== "object" || !obj.ratings || typeof obj.ratings !== "object") {
+          showToast("備份檔格式不正確。", "error");
+          return;
+        }
+        state.ratings = obj.ratings;
+        safeWriteStorage(STORAGE_KEYS.ratings, state.ratings);
+        if (typeof obj.csvUrl === "string" && obj.csvUrl.indexOf("https://") === 0) {
+          state.csvUrl = obj.csvUrl;
+          el.csvUrlInput.value = obj.csvUrl;
+          safeWriteStorage(STORAGE_KEYS.csvUrl, obj.csvUrl);
+        }
+        buildDeck();
+        if (state.activeTab === "list") renderWordList();
+        showToast("已還原 " + Object.keys(state.ratings).length + " 筆熟練度紀錄。", "success");
+      }
+
+      // Event Listeners
+      el.tabReview.addEventListener("click", function () { switchTab("review"); });
+      el.tabList.addEventListener("click", function () { switchTab("list"); });
+
+      el.btnToggleSync.addEventListener("click", function () {
+        const hidden = el.syncPanel.classList.contains("hidden");
+        el.syncPanel.classList.toggle("hidden", !hidden);
+        el.syncPanel.classList.toggle("flex", hidden);
+      });
+
+      el.btnCloseToast.addEventListener("click", hideToast);
+      el.btnSyncCsv.addEventListener("click", function () { syncFromSheetUrl(false); });
+
+      el.autoSyncCheck.addEventListener("change", function () {
+        state.autoSync = el.autoSyncCheck.checked;
+        safeWriteStorage(STORAGE_KEYS.autoSync, state.autoSync);
+      });
+
+      el.btnExportProgress.addEventListener("click", exportProgressFile);
+      el.btnCopyProgress.addEventListener("click", function () {
+        copyTextToClipboard(buildBackupPayload()).then(function () {
+          showToast("已複製熟練度 JSON 進度碼。", "success");
+        });
+      });
+
+      el.btnImportProgressTrigger.addEventListener("click", function () {
+        el.fileImportProgress.click();
+      });
+
+      el.fileImportProgress.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const obj = JSON.parse(String(reader.result || ""));
+            importProgressObject(obj);
+          } catch (err) {
+            showToast("無法解析備份 JSON 檔案。", "error");
+          }
+          el.fileImportProgress.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      el.btnTogglePaste.addEventListener("click", function () {
+        const hidden = el.manualPasteBox.classList.contains("hidden");
+        el.manualPasteBox.classList.toggle("hidden", !hidden);
+        el.manualPasteBox.classList.toggle("flex", hidden);
+      });
+
+      el.btnImportManual.addEventListener("click", function () {
+        const parsed = parseCSV(el.manualCsvInput.value);
+        applyImportedWords(parsed, "手動 CSV", false);
+      });
+
+      el.btnResetBuiltIn.addEventListener("click", function () {
+        state.words = BUILTIN_WORDS.slice();
+        state.lastSync = null;
+        safeWriteStorage(STORAGE_KEYS.words, state.words);
+        safeWriteStorage(STORAGE_KEYS.lastSync, null);
+        populateDaySelect();
+        updateHeaderMeta();
+        buildDeck();
+        if (state.activeTab === "list") renderWordList();
+        showToast("已恢復內建 Day 1–12 共 44 個單字。", "info");
+      });
+
+      document.querySelectorAll(".mode-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.mode = btn.getAttribute("data-mode");
+          state.flipped = false;
+          renderReview();
+        });
+      });
+
+      document.querySelectorAll(".scope-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.scope = btn.getAttribute("data-scope");
+          buildDeck();
+        });
+      });
+
+      el.daySelect.addEventListener("change", function () {
+        state.dayFilter = el.daySelect.value;
+        buildDeck();
+      });
+
+      el.limitSelect.addEventListener("change", function () {
+        state.roundLimit = el.limitSelect.value;
+        safeWriteStorage(STORAGE_KEYS.roundLimit, state.roundLimit);
+        buildDeck();
+      });
+
+      el.orderSelect.addEventListener("change", function () {
+        state.order = el.orderSelect.value;
+        buildDeck();
+      });
+
+      el.btnShuffle.addEventListener("click", buildDeck);
+
+      el.btnResetFilters.addEventListener("click", function () {
+        state.scope = "all";
+        state.dayFilter = "all";
+        el.daySelect.value = "all";
+        buildDeck();
+      });
+
+      el.btnReviewWeakOnly.addEventListener("click", function () {
+        state.scope = "weak";
+        state.dayFilter = "all";
+        el.daySelect.value = "all";
+        buildDeck();
+      });
+
+      el.btnRestartDeck.addEventListener("click", buildDeck);
+
+      el.flashcard.addEventListener("click", flipCard);
+      el.btnFlipCard.addEventListener("click", flipCard);
+
+      el.btnSpeak.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const card = state.deck[state.currentIndex];
+        if (card) speakJapanese(card.reading || card.word);
+      });
+
+      el.btnPrevCard.addEventListener("click", function () {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          state.flipped = false;
+          renderReview();
+        }
+      });
+
+      el.btnSkipCard.addEventListener("click", function () {
+        if (state.currentIndex < state.deck.length) {
+          state.currentIndex++;
+          state.flipped = false;
+          renderReview();
+        }
+      });
+
+      el.btnRateWeak.addEventListener("click", function () { rateCurrentCard("weak"); });
+      el.btnRateOk.addEventListener("click", function () { rateCurrentCard("ok"); });
+      el.btnRateKnown.addEventListener("click", function () { rateCurrentCard("known"); });
+
+      el.listSearchInput.addEventListener("input", function () {
+        state.listSearch = el.listSearchInput.value;
+        renderWordList();
+      });
+
+      document.querySelectorAll(".list-filter-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.listFilter = btn.getAttribute("data-list-filter");
+          renderWordList();
+        });
+      });
+
+      el.btnResetProgress.addEventListener("click", function () {
+        el.btnResetProgress.classList.add("hidden");
+        el.confirmResetWrap.classList.remove("hidden");
+        el.confirmResetWrap.classList.add("inline-flex");
+      });
+
+      el.btnConfirmResetNo.addEventListener("click", function () {
+        el.confirmResetWrap.classList.add("hidden");
+        el.confirmResetWrap.classList.remove("inline-flex");
+        el.btnResetProgress.classList.remove("hidden");
+      });
+
+      el.btnConfirmResetYes.addEventListener("click", function () {
+        state.ratings = {};
+        safeWriteStorage(STORAGE_KEYS.ratings, state.ratings);
+        el.confirmResetWrap.classList.add("hidden");
+        el.confirmResetWrap.classList.remove("inline-flex");
+        el.btnResetProgress.classList.remove("hidden");
+        renderWordList();
+        showToast("已重置所有單字的熟練度紀錄。", "info");
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", function (e) {
+        if (state.activeTab !== "review") return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (!state.deck.length || state.currentIndex >= state.deck.length) return;
+
+        if (e.code === "Space" || e.key === "Enter") {
+          e.preventDefault();
+          flipCard();
+        } else if (state.flipped && e.key === "1") {
+          rateCurrentCard("weak");
+        } else if (state.flipped && e.key === "2") {
+          rateCurrentCard("ok");
+        } else if (state.flipped && e.key === "3") {
+          rateCurrentCard("known");
+        } else if (e.key === "ArrowRight") {
+          state.currentIndex++;
+          state.flipped = false;
+          renderReview();
+        } else if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+          state.currentIndex--;
+          state.flipped = false;
+          renderReview();
+        }
+      });
+
+      // Init
+      el.csvUrlInput.value = state.csvUrl || DEFAULT_CSV_URL;
+      el.limitSelect.value = state.roundLimit || "15";
+      el.autoSyncCheck.checked = state.autoSync !== false;
+      populateDaySelect();
+      updateHeaderMeta();
+      buildDeck();
+
+      // Silent auto-sync on load if user has previously synced a published Sheet URL
+      if (state.autoSync && state.csvUrl && (state.lastSync || state.csvUrl.indexOf("/pub") !== -1)) {
+        syncFromSheetUrl(true);
+      }
+    })();
+  </script>
+</body>
+</html>
